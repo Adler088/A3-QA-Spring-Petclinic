@@ -1,0 +1,13 @@
+.pc-confirmation { border-top: 4px solid #6db33f; background: #fff; color: #34302d; padding: 20px 24px 18px; }
+.pc-confirm-heading { display: flex; align-items: center; gap: 12px; margin-bottom: 12px; }
+.pc-confirm-icon { display: inline-flex; align-items: center; justify-content: center; width: 42px; height: 42px; flex: 0 0 42px; background: #f8e9e7; border: 1px solid #e6c7c4; color: #923a36; font-size: 20px; }
+.pc-confirm-heading h2 { margin: 0; padding: 0; color: #34302d; font: inherit; font-size: 21px; font-weight: 700; }
+.pc-confirm-heading h2::before { display: none; }
+mat-dialog-content { padding: 0 !important; color: #34302d; font: inherit; overflow-wrap: anywhere; }
+.pc-confirm-message { font-size: 15px; margin: 0 0 8px; }
+.pc-confirm-warning { font-size: 13px; color: #77716d; margin: 0; }
+mat-dialog-actions { gap: 10px; border-top: 1px solid #dededb; margin-top: 22px; padding: 16px 0 0 !important; min-height: 0; }
+.pc-confirm-delete { color: #fff; background: #923a36; border: 1px solid #923a36; }
+.pc-confirm-delete:hover, .pc-confirm-delete:focus-visible { color: #fff; background: #722d29; border-color: #722d29; }
+button:focus-visible { outline: 3px solid #6db33f; outline-offset: 2px; }
+@media (max-width: 480px) { .pc-confirmation { padding: 16px; } .pc-confirm-heading h2 { font-size: 19px; } }

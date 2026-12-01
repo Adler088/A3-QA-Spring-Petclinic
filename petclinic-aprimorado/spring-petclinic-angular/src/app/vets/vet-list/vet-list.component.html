@@ -1,0 +1,63 @@
+<!--
+  ~ /*
+  ~  * Copyright 2016-2017 the original author or authors.
+  ~  *
+  ~  * Licensed under the Apache License, Version 2.0 (the "License");
+  ~  * you may not use this file except in compliance with the License.
+  ~  * You may obtain a copy of the License at
+  ~  *
+  ~  *      http://www.apache.org/licenses/LICENSE-2.0
+  ~  *
+  ~  * Unless required by applicable law or agreed to in writing, software
+  ~  * distributed under the License is distributed on an "AS IS" BASIS,
+  ~  * WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.
+  ~  * See the License for the specific language governing permissions and
+  ~  * limitations under the License.
+  ~  */
+  -->
+
+<div class="container-fluid">
+  <div class="container xd-container pc-screen">
+
+    <header class="pc-heading pc-heading-actions"><div><span class="pc-eyebrow">CLINIC MANAGEMENT</span><h2>Veterinarians</h2><p>Manage the veterinary team and specialty coverage.</p></div><button data-admin-action class="btn btn-secondary" (click)="addVet()"><i class="bi bi-person-plus" aria-hidden="true"></i> Add Vet</button></header>
+
+    <div *ngIf="errorMessage" class="alert alert-danger" role="alert">{{ errorMessage }}</div>
+    <div class="pc-search"><div class="pc-search-field">
+      <label for="vetSearch" class="form-label">Search veterinarians or specialties</label>
+      <input id="vetSearch" class="form-control" type="search" [(ngModel)]="searchTerm" placeholder="Name or specialty" />
+    </div><button class="btn btn-outline-secondary" (click)="searchTerm = ''">Clear</button></div>
+    <p *ngIf="!isVetDataReceived">Loading veterinarians...</p>
+    <p *ngIf="isVetDataReceived" class="text-muted">{{ filteredVets.length }} veterinarian(s) found</p>
+    <div class="table-responsive" *ngIf="isVetDataReceived && filteredVets.length > 0"><table id="vets" class="table table-striped">
+      <thead>
+      <tr>
+        <th>Name</th>
+        <th>Specialties</th>
+        <th class="pc-action-column">Actions</th>
+      </tr>
+      </thead>
+      <tbody>
+      <tr *ngFor="let vet of filteredVets">
+        <td>
+          {{ vet.firstName }} {{ vet.lastName }}
+        </td>
+        <td>
+          <span class="pc-tag" *ngFor="let spec of vet.specialties">
+            {{ spec.name }}
+          </span>
+          <span *ngIf="!vet.specialties?.length" class="text-muted">No specialty</span>
+        </td>
+        <td class="pc-action-column">
+          <button data-admin-action class="btn btn-outline-secondary" (click)="editVet(vet)">Edit Vet</button>
+          <button data-admin-action class="btn pc-delete" (click)="deleteVet(vet)" [disabled]="deleting">Delete Vet</button>
+        </td>
+      </tr>
+      </tbody>
+    </table></div>
+    <div *ngIf="isVetDataReceived && !errorMessage && filteredVets.length === 0" class="alert alert-info">No veterinarians match your search.</div>
+    <div>
+      <button *ngIf="isVetDataReceived" class="btn btn-outline-secondary" (click)="gotoHome()">Home</button>
+      
+    </div>
+  </div>
+</div>

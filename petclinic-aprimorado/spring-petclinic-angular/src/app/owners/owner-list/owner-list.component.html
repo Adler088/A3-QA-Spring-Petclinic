@@ -1,0 +1,47 @@
+<div class="container-fluid">
+  <div class="container xd-container pc-screen">
+    <header class="pc-heading pc-heading-actions">
+      <div><span class="pc-eyebrow">CLINIC MANAGEMENT</span><h2>Owners</h2><p>Search and manage registered owners and their pets.</p></div>
+      <button type="button" class="btn btn-secondary" (click)="addOwner()"><i class="bi bi-person-plus" aria-hidden="true"></i> Add Owner</button>
+    </header>
+    <form id="search-owner-form" class="pc-search" (ngSubmit)="searchByLastName(lastName)">
+      <div class="pc-search-field" id="lastNameGroup">
+        <label for="lastName" class="form-label">Find owners</label>
+        <input type="search" class="form-control" id="lastName" name="lastName" maxlength="80" [(ngModel)]="lastName" (ngModelChange)="searchByLastName($event)" placeholder="Name, city, telephone or pet" />
+      </div>
+      <button type="submit" class="btn btn-secondary"><i class="bi bi-search" aria-hidden="true"></i> Find Owner</button>
+      <button type="button" class="btn btn-outline-secondary" (click)="lastName = ''; searchByLastName('')">Clear</button>
+    </form>
+    <div *ngIf="errorMessage" class="alert alert-danger" role="alert">{{ errorMessage }} <button type="button" class="btn btn-sm btn-outline-danger" (click)="loadOwners()">Retry</button></div>
+    <p *ngIf="!isOwnersDataReceived" aria-live="polite">Loading owners...</p>
+    <ng-container *ngIf="isOwnersDataReceived && !errorMessage">
+      <div class="d-flex justify-content-between align-items-center flex-wrap gap-2 mb-2">
+        <span class="text-muted">{{ filteredOwners.length }} owner(s) found</span>
+        <label class="d-flex align-items-center gap-2">Rows per page
+          <select class="form-select form-select-sm" style="width:auto" [ngModel]="pageSize" (ngModelChange)="pageSize = +$event; currentPage = 1" aria-label="Rows per page">
+            <option [ngValue]="10">10</option><option [ngValue]="25">25</option><option [ngValue]="50">50</option>
+          </select>
+        </label>
+      </div>
+      <div *ngIf="filteredOwners.length === 0" class="alert alert-info" role="status">No owners match your search.</div>
+      <div class="table-responsive" id="ownersTable" *ngIf="filteredOwners.length > 0">
+        <table class="table table-striped table-hover">
+          <thead><tr><th scope="col" [attr.aria-sort]="sortKey === 'name' ? (sortAscending ? 'ascending' : 'descending') : 'none'"><button type="button" class="qa-sort" (click)="sortBy('name')">Name <span aria-hidden="true">{{ sortKey === 'name' ? (sortAscending ? '↑' : '↓') : '↕' }}</span></button></th><th scope="col">Address</th><th scope="col" [attr.aria-sort]="sortKey === 'city' ? (sortAscending ? 'ascending' : 'descending') : 'none'"><button type="button" class="qa-sort" (click)="sortBy('city')">City <span aria-hidden="true">{{ sortKey === 'city' ? (sortAscending ? '↑' : '↓') : '↕' }}</span></button></th><th scope="col" [attr.aria-sort]="sortKey === 'telephone' ? (sortAscending ? 'ascending' : 'descending') : 'none'"><button type="button" class="qa-sort" (click)="sortBy('telephone')">Telephone <span aria-hidden="true">{{ sortKey === 'telephone' ? (sortAscending ? '↑' : '↓') : '↕' }}</span></button></th><th scope="col">Pets</th><th scope="col" class="pc-action-column">Actions</th></tr></thead>
+          <tbody>
+            <tr *ngFor="let owner of paginatedOwners">
+              <td class="ownerFullName"><a [routerLink]="['/owners', owner.id]">{{ owner.firstName }} {{ owner.lastName }}</a></td>
+              <td>{{ owner.address }}</td><td>{{ owner.city }}</td><td>{{ owner.telephone }}</td>
+              <td><span *ngFor="let pet of owner.pets; let last = last">{{ pet.name }}<span *ngIf="!last">, </span></span><span *ngIf="!owner.pets?.length">—</span></td>
+              <td class="pc-action-column"><a class="btn btn-outline-secondary btn-sm" [routerLink]="['/owners', owner.id]">View details <i class="bi bi-chevron-right" aria-hidden="true"></i></a></td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+      <nav *ngIf="pageCount > 1" aria-label="Owner list pagination" class="d-flex align-items-center gap-2">
+        <button class="btn btn-outline-secondary btn-sm" (click)="changePage(currentPage - 1)" [disabled]="currentPage === 1">Previous</button>
+        <span>Page {{ currentPage }} of {{ pageCount }}</span>
+        <button class="btn btn-outline-secondary btn-sm" (click)="changePage(currentPage + 1)" [disabled]="currentPage === pageCount">Next</button>
+      </nav>
+    </ng-container>
+  </div>
+</div>

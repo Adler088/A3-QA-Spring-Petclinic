@@ -1,0 +1,117 @@
+<!--
+  ~ /*
+  ~  * Copyright 2016-2017 the original author or authors.
+  ~  *
+  ~  * Licensed under the Apache License, Version 2.0 (the "License");
+  ~  * you may not use this file except in compliance with the License.
+  ~  * You may obtain a copy of the License at
+  ~  *
+  ~  *      http://www.apache.org/licenses/LICENSE-2.0
+  ~  *
+  ~  * Unless required by applicable law or agreed to in writing, software
+  ~  * distributed under the License is distributed on an "AS IS" BASIS,
+  ~  * WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.
+  ~  * See the License for the specific language governing permissions and
+  ~  * limitations under the License.
+  ~  */
+  -->
+
+<div class="container clinic-dashboard">
+  <section class="welcome-panel" aria-labelledby="welcome-title">
+    <div class="welcome-copy">
+      <span class="section-label">CLINIC MANAGEMENT</span>
+      <h1 id="welcome-title">Welcome to Petclinic</h1>
+      <p>Management overview for veterinary clinic operations.</p>
+      <p class="welcome-description">Manage your owners, pets, veterinary team and clinical records from one place.</p>
+      <a class="btn btn-secondary" routerLink="/owners"><i class="bi bi-people-fill" aria-hidden="true"></i> Find Owners</a>
+    </div>
+    <img class="welcome-pets img-fluid" src="./assets/images/pets.png" alt="A puppy and a kitten" />
+  </section>
+
+  <section aria-labelledby="overview-title" [attr.aria-busy]="loading()">
+    <div class="section-heading">
+      <div>
+        <h2 id="overview-title">Clinic overview</h2>
+        <p class="section-description">Current records in your Petclinic database.</p>
+      </div>
+      <button class="btn btn-outline-secondary btn-sm" type="button" (click)="refresh()" [disabled]="loading()">
+        <i class="bi bi-arrow-clockwise" aria-hidden="true"></i> {{ loading() ? 'Loading...' : 'Refresh data' }}
+      </button>
+    </div>
+    @if (!loading() && unavailable()) {
+      <div class="alert alert-warning" role="alert">Some clinic data could not be loaded. Unavailable values are shown as a dash. Check the backend connection and refresh.</div>
+    }
+    <div class="metric-grid" aria-live="polite">
+      @for (metric of metrics(); track metric.label) {
+        <a class="metric-card" [routerLink]="metric.link">
+          <span class="metric-label">{{ metric.label }} <i class="bi" [ngClass]="metric.icon" aria-hidden="true"></i></span>
+          <strong class="metric-value">{{ loading() ? '…' : (metric.value ?? '—') }}</strong>
+          <span class="metric-link">{{ metric.hint }} <i class="bi bi-chevron-right" aria-hidden="true"></i></span>
+        </a>
+      }
+    </div>
+    <p class="update-note" role="status">{{ loading() ? 'Loading clinic records…' : (unavailable() ? 'Last refresh attempt: ' : 'Last updated: ') + (refreshedAt() | date:'shortTime') }}</p>
+  </section>
+
+  <div class="dashboard-columns">
+    <section class="dashboard-panel" aria-labelledby="quick-title">
+      <h2 id="quick-title">Quick actions</h2>
+      <p class="section-description">Open the most frequently used management screens.</p>
+      <div class="action-grid">
+        <a routerLink="/owners/add" class="action-link"><i class="bi bi-person-plus" aria-hidden="true"></i> Add Owner <i class="bi bi-chevron-right" aria-hidden="true"></i></a>
+        <a data-admin-action routerLink="/vets/add" class="action-link"><i class="bi bi-person-badge" aria-hidden="true"></i> Add Veterinarian <i class="bi bi-chevron-right" aria-hidden="true"></i></a>
+        <a routerLink="/owners" class="action-link"><i class="bi bi-people" aria-hidden="true"></i> View Owners <i class="bi bi-chevron-right" aria-hidden="true"></i></a>
+        <a routerLink="/vets" class="action-link"><i class="bi bi-person-lines-fill" aria-hidden="true"></i> View Veterinarians <i class="bi bi-chevron-right" aria-hidden="true"></i></a>
+        <a routerLink="/pettypes" class="action-link"><i class="bi bi-heart" aria-hidden="true"></i> Pet Types <i class="bi bi-chevron-right" aria-hidden="true"></i></a>
+        <a routerLink="/specialties" class="action-link"><i class="bi bi-list-ul" aria-hidden="true"></i> Specialties <i class="bi bi-chevron-right" aria-hidden="true"></i></a>
+      </div>
+      <div class="add-pet-block">
+        <h3>Add Pet</h3>
+        <label for="dashboard-owner" class="form-label">Select the pet's owner</label>
+        <div class="owner-picker">
+          <select id="dashboard-owner" class="form-select" [ngModel]="selectedOwnerId()" (ngModelChange)="selectedOwnerId.set($event)" [disabled]="loading() || !owners().length">
+            <option [ngValue]="null">Choose an owner</option>
+            @for (owner of owners(); track owner.id) {
+              <option [ngValue]="owner.id">{{ owner.firstName }} {{ owner.lastName }} — #{{ owner.id }}</option>
+            }
+          </select>
+          @if (selectedOwnerId() !== null && !loading()) {
+            <a class="btn btn-secondary" [routerLink]="['/owners', selectedOwnerId(), 'pets', 'add']">Add Pet</a>
+          } @else {
+            <button class="btn btn-secondary" type="button" disabled>Add Pet</button>
+          }
+        </div>
+        @if (!loading() && data().owners !== null && !owners().length) {
+          <p class="section-description mt-2 mb-0">Register an <a routerLink="/owners/add">owner</a> first.</p>
+        }
+      </div>
+    </section>
+
+    <section class="dashboard-panel" aria-labelledby="operations-title">
+      <h2 id="operations-title">Operational summary</h2>
+      <p class="section-description">Clinical activity and veterinary coverage.</p>
+      <dl class="operations-list">
+        <div><dt>Recorded visits</dt><dd>{{ loading() ? '…' : (data().visits?.length ?? '—') }}</dd></div>
+        <div><dt>Registered pet types</dt><dd>{{ loading() ? '…' : (data().petTypes?.length ?? '—') }}</dd></div>
+        <div><dt>Specialties represented by vets</dt><dd>{{ loading() ? '…' : (coveredSpecialties() ?? '—') }}</dd></div>
+      </dl>
+      <h3 class="distribution-title">Pets by type</h3>
+      @if (loading()) {
+        <p class="section-description">Loading distribution…</p>
+      } @else if (data().pets === null) {
+        <p class="section-description">Pet distribution unavailable.</p>
+      } @else if (!petDistribution().length) {
+        <p class="section-description">No pets registered yet.</p>
+      } @else {
+        <ul class="distribution-list">
+          @for (type of petDistribution(); track type.name) {
+            <li>
+              <div class="distribution-label"><span>{{ type.name }}</span><strong>{{ type.count }}</strong></div>
+              <div class="distribution-track" aria-hidden="true"><div [style.width.%]="type.percent"></div></div>
+            </li>
+          }
+        </ul>
+      }
+    </section>
+  </div>
+</div>

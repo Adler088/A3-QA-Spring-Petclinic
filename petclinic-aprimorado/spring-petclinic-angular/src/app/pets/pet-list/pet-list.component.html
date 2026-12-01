@@ -1,0 +1,27 @@
+<!--
+  ~ /*
+  ~  * Copyright 2016-2017 the original author or authors.
+  ~  *
+  ~  * Licensed under the Apache License, Version 2.0 (the "License");
+  ~  * you may not use this file except in compliance with the License.
+  ~  * You may obtain a copy of the License at
+  ~  *
+  ~  *      http://www.apache.org/licenses/LICENSE-2.0
+  ~  *
+  ~  * Unless required by applicable law or agreed to in writing, software
+  ~  * distributed under the License is distributed on an "AS IS" BASIS,
+  ~  * WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.
+  ~  * See the License for the specific language governing permissions and
+  ~  * limitations under the License.
+  ~  */
+  -->
+
+<article *ngIf="!deleteSuccess" class="pc-pet-record">
+  <div class="pc-pet-info">
+    <h3><i class="bi bi-heart" aria-hidden="true"></i> {{ pet.name }}</h3>
+    <dl class="pc-detail-list"><div><dt>Birth Date</dt><dd>{{ pet.birthDate }}</dd></div><div><dt>Type</dt><dd>{{ pet.type?.name || 'Unknown' }}</dd></div></dl>
+    <div *ngIf="errorMessage" class="alert alert-danger" role="alert">{{ errorMessage }}</div>
+    <div class="pc-actions"><button class="btn btn-outline-secondary" (click)="editPet(pet)">Edit Pet</button><button data-admin-action class="btn pc-delete" (click)="deletePet(pet)" [disabled]="deleting">Delete Pet</button><button class="btn btn-secondary" (click)="addVisit(pet)">Add Visit</button></div>
+  </div>
+  <div class="pc-pet-visits"><h3>Clinical visits</h3><app-visit-list [visits]="pet.visits"></app-visit-list></div>
+</article>

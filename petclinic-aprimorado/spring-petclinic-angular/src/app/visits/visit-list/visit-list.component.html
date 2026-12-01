@@ -1,0 +1,26 @@
+<!--
+  ~ /*
+  ~  * Copyright 2016-2017 the original author or authors.
+  ~  *
+  ~  * Licensed under the Apache License, Version 2.0 (the "License");
+  ~  * you may not use this file except in compliance with the License.
+  ~  * You may obtain a copy of the License at
+  ~  *
+  ~  *      http://www.apache.org/licenses/LICENSE-2.0
+  ~  *
+  ~  * Unless required by applicable law or agreed to in writing, software
+  ~  * distributed under the License is distributed on an "AS IS" BASIS,
+  ~  * WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.
+  ~  * See the License for the specific language governing permissions and
+  ~  * limitations under the License.
+  ~  */
+  -->
+
+<div *ngIf="errorMessage" class="alert alert-danger" role="alert">{{ errorMessage }}</div>
+<p *ngIf="!visits?.length" class="pc-empty">No visits recorded.</p>
+<div class="table-responsive" *ngIf="visits?.length">
+  <table class="table table-sm table-striped pc-visit-table">
+    <thead><tr><th scope="col">Visit Date</th><th scope="col">Description</th><th scope="col">Actions</th></tr></thead>
+    <tbody><tr *ngFor="let visit of visits"><td>{{ visit.date }}</td><td>{{ visit.description }}</td><td><div class="pc-actions"><button class="btn btn-outline-secondary btn-sm" (click)="editVisit(visit)">Edit Visit</button><button data-admin-action class="btn pc-delete btn-sm" (click)="deleteVisit(visit)" [disabled]="deleting">Delete Visit</button></div></td></tr></tbody>
+  </table>
+</div>

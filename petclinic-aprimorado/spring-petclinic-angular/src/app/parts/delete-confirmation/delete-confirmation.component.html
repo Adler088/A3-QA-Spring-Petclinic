@@ -1,0 +1,14 @@
+<div class="pc-confirmation">
+  <div class="pc-confirm-heading">
+    <span class="pc-confirm-icon" aria-hidden="true"><i class="bi bi-exclamation-triangle"></i></span>
+    <h2 mat-dialog-title>Confirm deletion</h2>
+  </div>
+  <mat-dialog-content>
+    <p class="pc-confirm-message">{{ message }}</p>
+    <p class="pc-confirm-warning">This action cannot be undone.</p>
+  </mat-dialog-content>
+  <mat-dialog-actions align="end">
+    <button type="button" class="btn btn-outline-secondary pc-confirm-cancel" [mat-dialog-close]="false">Cancel</button>
+    <button type="button" class="btn pc-confirm-delete" [mat-dialog-close]="true"><i class="bi bi-trash" aria-hidden="true"></i> Delete</button>
+  </mat-dialog-actions>
+</div>

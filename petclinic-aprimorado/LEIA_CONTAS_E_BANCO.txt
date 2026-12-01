@@ -1,0 +1,26 @@
+PETCLINIC - CONTAS PERSISTENTES E BANCO DE DADOS
+
+1. Feche os terminais do backend e do frontend. Esta atualizacao preserva o banco persistente ja existente e nao migra dados entre bancos.
+2. Sobre a versao Contas e Banco ja instalada, extraia este ZIP e execute ATUALIZAR_CADASTRO.cmd. O atualizador preserva a home e telas atuais e cria backup dos arquivos substituidos.
+3. Na pasta principal do Petclinic, execute INICIAR_PETCLINIC.cmd. Nao sera solicitada senha de admin/staff no terminal.
+4. Quando ambos os servidores estiverem rodando, abra http://localhost:4200 e clique em Create account.
+5. Cadastre-se diretamente pelo site. Nao e necessaria chave de cadastro.
+6. Escolha usuario (3 a 20 caracteres, letras, numeros, ponto, hifen ou underline) e senha (12 ou mais caracteres, ate 72 bytes UTF-8). A primeira conta e administradora se nao existir outra. Contas posteriores sao funcionarios, com as permissoes anteriores.
+7. Guarde o codigo de recuperacao exibido uma unica vez. Marque que salvou o codigo e volte ao login.
+8. Forgot password? permite redefinir a senha usando o usuario e codigo de recuperacao. O codigo antigo deixa de funcionar e um novo deve ser guardado. Nao ha envio de e-mail, nem recuperacao sem codigo. Contas criadas pela versao anterior nao possuem codigo; nao ha migracao dessas contas para o H2 novo.
+
+BANCO PADRAO (H2 PERSISTENTE)
+O arquivo spring-petclinic-rest/data/petclinic.mv.db mantem os dados e contas entre reinicios. O inicializador carrega os dados de exemplo somente se o arquivo ainda nao existir. Nao apague a pasta data. Para backup, desligue o backend e copie a pasta data para local privado. Nao envie o banco com senhas/registro de usuarios ao GitHub.
+
+MYSQL (opcional; exige MySQL Server instalado e em execucao)
+1. Abra MySQL Workbench, conecte com uma conta administradora e execute CONFIGURAR_MYSQL.sql. Esse arquivo cria o schema petclinic, sem apagar um existente.
+2. Crie uma conta MySQL dedicada com senha propria e permissoes sobre petclinic.* para criar tabelas e ler/escrever dados. No Workbench, em Users and Privileges, conceda permissoes de schema apenas a petclinic. Nao use root na aplicacao.
+3. Feche os dois servidores. Execute INICIAR_PETCLINIC_MYSQL.cmd na pasta principal. Digite o usuario MySQL (padrao petclinic) e senha do BANCO. Nao sao as credenciais do site.
+4. O Spring Boot cria as tabelas faltantes, sem reinserir dados de exemplo. Crie a conta inicial pelo navegador, conforme passos 4 a 7 acima. O MySQL inicia vazio se o schema era novo. A troca de H2 para MySQL nao copia os registros automaticamente.
+5. Para usar MySQL nas proximas vezes, inicie pelo mesmo INICIAR_PETCLINIC_MYSQL.cmd. O H2 e o MySQL sao bancos independentes.
+
+QA E LIMITES
+- Execute TESTAR_CONTAS.py com Python 3 em um banco de teste, depois de criar o administrador, com os dois servidores rodando. O script cria uma conta de teste e verifica CSRF, autenticacao, permissoes, duplicidade e recuperacao. Nao execute em banco de producao.
+- Teste manual: cadastrar um usuario, cadastrar um proprietario, desligar e reiniciar com o mesmo banco, confirmar que login e registro continuam disponiveis.
+- Compilacao completa Angular/Maven, testes HTTP e conexao real MySQL precisam ser validados no Windows. A atualizacao nao configura MySQL Server nem migra registros do H2.
+- Aplicacao apenas local para demonstracao: cadastro aberto, primeira conta administradora e demais contas de funcionario. Nao exponha o sistema na rede ou internet; para producao, restrinja o cadastro, proteja a configuracao inicial e adote HTTPS, limitacao de tentativas e politica de recuperacao administrativa.

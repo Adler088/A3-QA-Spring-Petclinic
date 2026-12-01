@@ -1,0 +1,22 @@
+SPRING PETCLINIC A3 - FRONTEND ORIGINAL MELHORADO + BACKEND ORIGINAL
+
+1. Extraia TODO o ZIP (nao execute de dentro do arquivo compactado).
+2. Instale Java 21 e Node.js 24 LTS, se necessario.
+3. Execute INICIAR_PETCLINIC.cmd.
+4. Na primeira vez, o frontend instala dependencias com npm ci e Maven baixa dependencias Java. INTERNET NECESSARIA.
+5. Aguarde as duas janelas terminarem a inicializacao.
+6. Acesse http://localhost:4200
+
+O que realmente mudou no FRONTEND Angular:
+- Busca por nome, cidade, telefone, endereco e animal na lista de proprietarios.
+- Filtro imediato, paginação e botao limpar.
+- Tabela de animais corrigida (sem elementos TR aninhados invalidos).
+- Busca de veterinarios por nome ou especialidade.
+- Confirmacao obrigatoria antes de excluir veterinario e animal.
+- Melhoria dos formularios de proprietario: validacoes mais completas, protecao contra envio duplo, mensagem de erro e nomes com acento.
+- Busca de nomes via API agora codifica caracteres especiais.
+- Visual classico, navbar, logotipo, tema, componentes originais e rotas preservados.
+
+Backend: mantido da sua pasta spring-petclinic-rest.rar, sem substituicao por projeto paralelo.
+
+VALIDACAO: Nao foi possivel concluir npm ci e nem executar o projeto completo neste ambiente; acesso ao registro npm ficou indisponivel e Node local era 22, mas o projeto exige Node 24. Nenhum teste foi declarado como aprovado.
