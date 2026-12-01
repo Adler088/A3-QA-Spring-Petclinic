@@ -20,7 +20,11 @@
  * @author Vitaliy Fedoriv
  */
 
-import {Component, inject} from '@angular/core';
+import {Component, inject, signal, DestroyRef, effect} from '@angular/core';
+import {HttpClient} from '@angular/common/http';
+import {timer, switchMap, catchError, of, timeout, map} from 'rxjs';
+import {takeUntilDestroyed} from '@angular/core/rxjs-interop';
+import {PreferencesService} from './parts/preferences.service';
 import {Router} from '@angular/router';
 import {AuthService} from './auth/auth.service';
 import {FeedbackService} from './auth/feedback.service';
@@ -35,7 +39,20 @@ export class AppComponent {
   readonly auth = inject(AuthService);
   readonly feedback = inject(FeedbackService);
   private router = inject(Router);
+  readonly prefs = inject(PreferencesService);
+  readonly online = signal<boolean | null>(null);
+  readonly profileOpen = signal(false);
+  private http = inject(HttpClient);
+  constructor() {
+    const destroy = inject(DestroyRef);
+    effect(onCleanup => {
+      if (!this.auth.account()) { this.online.set(null); return; }
+      const check = timer(0, 20000).pipe(switchMap(() => this.http.get('/petclinic/api/auth/me').pipe(timeout(5000), map(() => true), catchError(() => of(false)))), takeUntilDestroyed(destroy)).subscribe(value => this.online.set(value));
+      onCleanup(() => check.unsubscribe());
+    });
+  }
   signOut() {
+    this.profileOpen.set(false);
     this.auth.logout().subscribe({next: () => this.router.navigate(['/login']), error: () => this.feedback.show('Unable to sign out. Try again.', true)});
   }
 

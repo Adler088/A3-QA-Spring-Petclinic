@@ -41,6 +41,24 @@ public class AccountController {
         this.sessions = sessions;
     }
 
+    public record PasswordChange(String currentPassword, String password) {}
+
+    @PostMapping("/password")
+    @ResponseStatus(HttpStatus.NO_CONTENT)
+    public void changePassword(@RequestBody PasswordChange input, org.springframework.security.core.Authentication auth) {
+        validatePassword(input.password());
+        UserDetails user = users.loadUserByUsername(auth.getName());
+        if (input.currentPassword() == null || !encoder.matches(input.currentPassword(), user.getPassword())) {
+            throw new ResponseStatusException(HttpStatus.BAD_REQUEST, "Incorrect current password");
+        }
+        db.update("update users set password=? where username=?", encoder.encode(input.password()), auth.getName());
+        for (Object principal : sessions.getAllPrincipals()) {
+            if (principal instanceof UserDetails details && auth.getName().equals(details.getUsername())) {
+                sessions.getAllSessions(principal, false).forEach(session -> session.expireNow());
+            }
+        }
+    }
+
     public record Registration(String username, String password) {}
     public record Reset(String username, String recoveryCode, String password) {}
     public record Recovery(String recoveryCode, boolean admin) {}

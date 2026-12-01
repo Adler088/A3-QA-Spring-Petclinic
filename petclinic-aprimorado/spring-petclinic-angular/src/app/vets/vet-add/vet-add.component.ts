@@ -1,3 +1,5 @@
+import {ViewChild} from '@angular/core';
+import {NgForm} from '@angular/forms';
 import {finalize} from 'rxjs';
 /*
  *
@@ -36,6 +38,8 @@ import {VetService} from '../vet.service';
 })
 export class VetAddComponent implements OnInit {
   saving = false;
+  @ViewChild('vetForm') private qaForm?: NgForm;
+  hasUnsavedChanges() { return !!this.qaForm?.dirty; }
   vet: Vet;
   specialtiesList: Specialty[];
   selectedSpecialty: Specialty;
@@ -65,6 +69,7 @@ export class VetAddComponent implements OnInit {
     this.vetService.addVet(vet).pipe(finalize(() => this.saving = false)).subscribe(
       newVet => {
         this.vet = newVet;
+        this.qaForm?.form.markAsPristine();
         this.gotoVetList();
       },
       error => this.errorMessage = error as any

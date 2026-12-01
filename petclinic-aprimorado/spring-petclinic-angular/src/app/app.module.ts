@@ -24,6 +24,7 @@ import {BrowserModule} from '@angular/platform-browser';
 import {NgModule} from '@angular/core';
 import {FormsModule} from '@angular/forms';
 import {HttpClientModule, HTTP_INTERCEPTORS} from '@angular/common/http';
+import {AccountPagesComponent} from './parts/account-pages.component';
 import {LoginComponent} from './auth/login.component';
 import {QaInterceptor} from './auth/qa.interceptor';
 import {AppComponent} from './app.component';
@@ -44,6 +45,7 @@ import {BrowserAnimationsModule} from '@angular/platform-browser/animations';
   declarations: [
     AppComponent,
     LoginComponent,
+    AccountPagesComponent,
   ],
   imports: [
     BrowserModule,

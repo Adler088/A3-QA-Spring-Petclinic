@@ -37,6 +37,7 @@ import {FormBuilder, FormGroup, FormControl, Validators} from '@angular/forms';
 })
 export class VetEditComponent implements OnInit {
   saving = false;
+  hasUnsavedChanges() { return this.vetEditForm.dirty; }
   vetEditForm: FormGroup;
   idCtrl: FormControl;
   firstNameCtrl: FormControl;
@@ -90,7 +91,7 @@ this.idCtrl = new FormControl(null);
     this.saving = true;
     this.vetService.updateVet(vet.id.toString(), vet).pipe(finalize(() => this.saving = false)).subscribe(
       res => {
-        console.log('update success');
+        this.vetEditForm.markAsPristine();
         this.gotoVetList();
       },
       error => this.errorMessage = error as any);

@@ -1,3 +1,4 @@
+import {exportCsv} from '../../parts/csv-export';
 /*
  *
  *  * Copyright 2016-2017 the original author or authors.
@@ -85,11 +86,15 @@ export class OwnerListComponent implements OnInit {
         .some(value => String(value || '').toLocaleLowerCase().includes(term)) ||
       (owner.pets || []).some(pet => (pet.name || '').toLocaleLowerCase().includes(term))
     );
+    if (this.cityFilter) this.filteredOwners = this.filteredOwners.filter(o => o.city === this.cityFilter);
     const value = (owner: Owner) => this.sortKey === 'name' ? `${owner.firstName} ${owner.lastName}` : String(owner[this.sortKey] || '');
     this.filteredOwners.sort((left, right) => value(left).localeCompare(value(right)) * (this.sortAscending ? 1 : -1));
     this.currentPage = 1;
   }
 
+  cityFilter = '';
+  get cities(): string[] { return Array.from(new Set(this.owners.map(o => o.city))).filter(Boolean).sort(); }
+  exportRecords() { exportCsv('owners.csv',['Name','Address','City','Telephone','Pets'],this.filteredOwners.map(o => [`${o.firstName} ${o.lastName}`,o.address,o.city,o.telephone,(o.pets || []).map(p=>p.name).join(', ')])); }
   get pageCount(): number {
     return Math.max(1, Math.ceil(this.filteredOwners.length / this.pageSize));
   }

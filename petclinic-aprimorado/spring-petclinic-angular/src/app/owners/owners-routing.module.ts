@@ -1,3 +1,4 @@
+import {unsavedGuard} from '../parts/unsaved.guard';
 import {authGuard, adminGuard} from '../auth/auth.guard';
 /*
  *
@@ -31,10 +32,10 @@ import {PetAddComponent} from '../pets/pet-add/pet-add.component';
 
 const ownerRoutes: Routes = [
   {path: 'owners', canActivate: [authGuard], component: OwnerListComponent},
-  {path: 'owners/add', canActivate: [authGuard], component: OwnerAddComponent},
+  {path: 'owners/add', canActivate: [authGuard], canDeactivate: [unsavedGuard], component: OwnerAddComponent},
   {path: 'owners/:id', canActivate: [authGuard], component: OwnerDetailComponent},
-  {path: 'owners/:id/edit', canActivate: [authGuard], component: OwnerEditComponent},
-  {path: 'owners/:id/pets/add', canActivate: [authGuard], component: PetAddComponent}
+  {path: 'owners/:id/edit', canActivate: [authGuard], canDeactivate: [unsavedGuard], component: OwnerEditComponent},
+  {path: 'owners/:id/pets/add', canActivate: [authGuard], canDeactivate: [unsavedGuard], component: PetAddComponent}
 ];
 
 @NgModule({

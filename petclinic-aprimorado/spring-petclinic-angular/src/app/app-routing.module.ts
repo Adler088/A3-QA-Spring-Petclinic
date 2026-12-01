@@ -1,3 +1,4 @@
+import {AccountPagesComponent} from './parts/account-pages.component';
 import {LoginComponent} from './auth/login.component';
 import {authGuard, adminGuard} from './auth/auth.guard';
 /*
@@ -31,6 +32,8 @@ const appRoutes: Routes = [
   {path: 'login', component: LoginComponent},
   {path: 'welcome', canActivate: [authGuard], component: WelcomeComponent},
   {path: '', canActivate: [authGuard], component: WelcomeComponent},
+  {path: 'profile', canActivate: [authGuard], component: AccountPagesComponent},
+  {path: 'about', canActivate: [authGuard], component: AccountPagesComponent, data: {about: true}},
   {path: '**', canActivate: [authGuard], component: PageNotFoundComponent}
 ];
 

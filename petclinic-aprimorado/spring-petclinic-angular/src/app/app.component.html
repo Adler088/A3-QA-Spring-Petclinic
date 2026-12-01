@@ -25,38 +25,38 @@
           <li class="nav-item">
             <a class="nav-link" routerLink="/welcome" routerLinkActive="active" title="home page">
               <i class="bi bi-house-fill" aria-hidden="true"></i>
-              <span> Home</span>
+              <span> {{ prefs.text('Home','Início') }}</span>
             </a>
           </li>
 
           <li class="nav-item">
             <a class="nav-link" routerLink="/owners" routerLinkActive="active" ariaCurrentWhenActive="page">
               <i class="bi bi-person-fill" aria-hidden="true"></i>
-              <span> Owners</span>
+              <span> {{ prefs.text('Owners','Proprietários') }}</span>
             </a>
           </li>
 
           <li class="nav-item">
             <a class="nav-link" routerLink="/vets" routerLinkActive="active" ariaCurrentWhenActive="page">
               <i class="bi bi-mortarboard-fill" aria-hidden="true"></i>
-              <span> Veterinarians</span>
+              <span> {{ prefs.text('Veterinarians','Veterinários') }}</span>
             </a>
           </li>
 
           <li class="nav-item">
             <a class="nav-link" routerLink="/pettypes" routerLinkActive="active" title="pettypes">
               <i class="bi bi-heart-fill" aria-hidden="true"></i>
-              <span> Pet Types</span>
+              <span> {{ prefs.text('Pet Types','Tipos de animais') }}</span>
             </a>
           </li>
           <li class="nav-item">
             <a class="nav-link" routerLink="/specialties" routerLinkActive="active" title="specialties">
               <i class="bi bi-list-ul" aria-hidden="true"></i>
-              <span> Specialties</span>
+              <span> {{ prefs.text('Specialties','Especialidades') }}</span>
             </a>
           </li>
         </ul>
-        <div class="d-flex align-items-center gap-3 text-white px-3"><span>{{ auth.account()?.username }} · {{ auth.account()?.admin ? 'Administrator' : 'Staff' }}</span><button type="button" class="btn btn-outline-light btn-sm" (click)="signOut()">Log out</button></div>
+        <div class="pc-account-nav"><span class="pc-connection" [class.pc-offline]="online() === false" role="status"><i class="bi bi-circle-fill" aria-hidden="true"></i> {{ online() === null ? prefs.text('Checking','Verificando') : online() ? prefs.text('Connected','Conectado') : prefs.text('Unavailable','Indisponível') }}</span><div class="pc-profile-menu"><button type="button" class="btn btn-outline-light btn-sm" (click)="profileOpen.set(!profileOpen())" [attr.aria-expanded]="profileOpen()"><i class="bi bi-person-circle"></i> {{ auth.account()?.username }} · {{ auth.account()?.admin ? prefs.text('Administrator','Administrador') : prefs.text('Staff','Funcionário') }} <i class="bi bi-chevron-down"></i></button><div *ngIf="profileOpen()" class="pc-profile-dropdown" (keydown.escape)="profileOpen.set(false)"><a routerLink="/profile" (click)="profileOpen.set(false)"><i class="bi bi-person"></i> {{ prefs.text('My profile / Settings','Meu perfil / Configurações') }}</a><button type="button" (click)="prefs.setDark(!prefs.dark()); profileOpen.set(false)"><i class="bi" [class.bi-sun]="prefs.dark()" [class.bi-moon]="!prefs.dark()"></i> {{ prefs.dark() ? prefs.text('Light mode','Modo claro') : prefs.text('Dark mode','Modo escuro') }}</button><a routerLink="/about" (click)="profileOpen.set(false)"><i class="bi bi-info-circle"></i> {{ prefs.text('About Petclinic','Sobre o Petclinic') }}</a><button type="button" (click)="signOut()"><i class="bi bi-box-arrow-right"></i> {{ prefs.text('Log out','Sair') }}</button></div></div></div>
       </div>
     </div>
   </nav>

@@ -1,3 +1,5 @@
+import {ViewChild} from '@angular/core';
+import {NgForm} from '@angular/forms';
 import {finalize} from 'rxjs';
 /*
  *
@@ -41,6 +43,8 @@ import {OwnerService} from '../../owners/owner.service';
 })
 export class PetEditComponent implements OnInit {
   saving = false;
+  @ViewChild('petForm') private qaForm?: NgForm;
+  hasUnsavedChanges() { return !!this.qaForm?.dirty; }
   pet: Pet;
   @Input() currentType: PetType;
   currentOwner: Owner;
@@ -87,7 +91,7 @@ export class PetEditComponent implements OnInit {
     pet.birthDate = moment(pet.birthDate).format('YYYY-MM-DD');
 
     this.petService.updatePet(pet.id.toString(), pet).pipe(finalize(() => this.saving = false)).subscribe(
-      res => this.gotoOwnerDetail(this.currentOwner),
+      res => { this.qaForm?.form.markAsPristine(); this.gotoOwnerDetail(this.currentOwner); },
       error => this.errorMessage = error as any
     );
   }

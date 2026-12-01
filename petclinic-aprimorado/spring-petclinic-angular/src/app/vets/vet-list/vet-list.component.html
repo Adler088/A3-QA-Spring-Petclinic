@@ -24,20 +24,20 @@
     <div *ngIf="errorMessage" class="alert alert-danger" role="alert">{{ errorMessage }}</div>
     <div class="pc-search"><div class="pc-search-field">
       <label for="vetSearch" class="form-label">Search veterinarians or specialties</label>
-      <input id="vetSearch" class="form-control" type="search" [(ngModel)]="searchTerm" placeholder="Name or specialty" />
-    </div><button class="btn btn-outline-secondary" (click)="searchTerm = ''">Clear</button></div>
+      <input id="vetSearch" class="form-control" type="search" [(ngModel)]="searchTerm" (ngModelChange)="page = 1" placeholder="Name or specialty" />
+    </div><button class="btn btn-outline-secondary" (click)="searchTerm = ''; page = 1">Clear</button></div>
     <p *ngIf="!isVetDataReceived">Loading veterinarians...</p>
     <p *ngIf="isVetDataReceived" class="text-muted">{{ filteredVets.length }} veterinarian(s) found</p>
-    <div class="table-responsive" *ngIf="isVetDataReceived && filteredVets.length > 0"><table id="vets" class="table table-striped">
+    <div class="d-flex flex-wrap gap-2 align-items-center mb-2" *ngIf="isVetDataReceived && !errorMessage && filteredVets.length"><button type="button" class="btn btn-outline-secondary btn-sm" (click)="exportRecords()"><i class="bi bi-download"></i> Export CSV</button><label class="d-flex gap-2 align-items-center">Rows <select class="form-select form-select-sm w-auto" [ngModel]="pageSize" (ngModelChange)="pageSize = +$event; page = 1"><option [ngValue]="10">10</option><option [ngValue]="25">25</option><option [ngValue]="50">50</option></select></label></div><div class="table-responsive" *ngIf="isVetDataReceived && filteredVets.length > 0"><table id="vets" class="table table-striped">
       <thead>
       <tr>
-        <th>Name</th>
+        <th scope="col" [attr.aria-sort]="ascending ? 'ascending' : 'descending'"><button class="qa-sort" type="button" (click)="ascending = !ascending; page = 1">Name {{ ascending ? '↑' : '↓' }}</button></th>
         <th>Specialties</th>
         <th class="pc-action-column">Actions</th>
       </tr>
       </thead>
       <tbody>
-      <tr *ngFor="let vet of filteredVets">
+      <tr *ngFor="let vet of displayed">
         <td>
           {{ vet.firstName }} {{ vet.lastName }}
         </td>
@@ -53,7 +53,7 @@
         </td>
       </tr>
       </tbody>
-    </table></div>
+    </table></div><nav *ngIf="pages > 1" class="d-flex gap-2 align-items-center mb-3" aria-label="Pagination"><button type="button" class="btn btn-outline-secondary btn-sm" (click)="movePage(-1)" [disabled]="page <= 1">Previous</button><span>Page {{ page > pages ? pages : page }} of {{ pages }}</span><button type="button" class="btn btn-outline-secondary btn-sm" (click)="movePage(1)" [disabled]="page >= pages">Next</button></nav>
     <div *ngIf="isVetDataReceived && !errorMessage && filteredVets.length === 0" class="alert alert-info">No veterinarians match your search.</div>
     <div>
       <button *ngIf="isVetDataReceived" class="btn btn-outline-secondary" (click)="gotoHome()">Home</button>

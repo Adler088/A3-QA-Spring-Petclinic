@@ -23,7 +23,7 @@ export class QaInterceptor implements HttpInterceptor {
     }), catchError((error: HttpErrorResponse) => {
       if (api && !authRequest) {
         if (error.status === 401) { this.injector.get(AuthService).account.set(null); this.router.navigate(['/login']); }
-        else if (error.status !== 404 || req.method !== 'GET') this.feedback.show(error.status === 403 ? 'You do not have permission for this action.' : error.status === 409 ? 'Duplicate record or conflicting data.' : error.status === 400 ? 'Check the entered information.' : 'Request failed. Please try again.', true);
+        else if (error.status !== 404 || req.method !== 'GET') this.feedback.show(error.status === 0 || error.status === 502 || error.status === 503 || error.status === 504 ? 'Server unavailable. Check the backend connection and try again.' : error.status === 403 ? 'You do not have permission for this action.' : error.status === 409 ? 'Duplicate record or conflicting data.' : error.status === 400 ? 'Check the entered information.' : 'Request failed. Please try again.', true);
       }
       return throwError(() => error);
     }));

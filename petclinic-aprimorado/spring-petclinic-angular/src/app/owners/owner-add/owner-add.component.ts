@@ -1,3 +1,5 @@
+import {ViewChild} from '@angular/core';
+import {NgForm} from '@angular/forms';
 /*
  *
  *  * Copyright 2016-2017 the original author or authors.
@@ -37,6 +39,8 @@ export class OwnerAddComponent implements OnInit {
   owner: Owner;
   errorMessage: string;
   saving = false;
+  @ViewChild('ownerForm') private qaForm?: NgForm;
+  hasUnsavedChanges() { return !!this.qaForm?.dirty; }
 
   constructor(private ownerService: OwnerService, private router: Router) {
     this.owner = {} as Owner;
@@ -53,6 +57,7 @@ export class OwnerAddComponent implements OnInit {
     this.ownerService.addOwner(owner).pipe(finalize(() => this.saving = false)).subscribe(
       newOwner => {
         this.owner = newOwner;
+        this.qaForm?.form.markAsPristine();
         this.gotoOwnersList();
       },
       error => this.errorMessage = 'Unable to save owner. Verify the fields and try again.'

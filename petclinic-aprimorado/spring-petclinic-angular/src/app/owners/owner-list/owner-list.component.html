@@ -9,14 +9,14 @@
         <label for="lastName" class="form-label">Find owners</label>
         <input type="search" class="form-control" id="lastName" name="lastName" maxlength="80" [(ngModel)]="lastName" (ngModelChange)="searchByLastName($event)" placeholder="Name, city, telephone or pet" />
       </div>
-      <button type="submit" class="btn btn-secondary"><i class="bi bi-search" aria-hidden="true"></i> Find Owner</button>
-      <button type="button" class="btn btn-outline-secondary" (click)="lastName = ''; searchByLastName('')">Clear</button>
+      <div><label for="city-filter" class="form-label">City</label><select id="city-filter" class="form-select" name="cityFilter" [(ngModel)]="cityFilter" (ngModelChange)="applyFilters()"><option value="">All cities</option><option *ngFor="let city of cities" [value]="city">{{ city }}</option></select></div><button type="submit" class="btn btn-secondary"><i class="bi bi-search" aria-hidden="true"></i> Find Owner</button>
+      <button type="button" class="btn btn-outline-secondary" (click)="lastName = ''; cityFilter = ''; searchByLastName('')">Clear</button>
     </form>
     <div *ngIf="errorMessage" class="alert alert-danger" role="alert">{{ errorMessage }} <button type="button" class="btn btn-sm btn-outline-danger" (click)="loadOwners()">Retry</button></div>
     <p *ngIf="!isOwnersDataReceived" aria-live="polite">Loading owners...</p>
     <ng-container *ngIf="isOwnersDataReceived && !errorMessage">
       <div class="d-flex justify-content-between align-items-center flex-wrap gap-2 mb-2">
-        <span class="text-muted">{{ filteredOwners.length }} owner(s) found</span>
+        <span class="text-muted">{{ filteredOwners.length }} owner(s) found</span><button type="button" class="btn btn-outline-secondary btn-sm" (click)="exportRecords()" [disabled]="!filteredOwners.length"><i class="bi bi-download"></i> Export CSV</button>
         <label class="d-flex align-items-center gap-2">Rows per page
           <select class="form-select form-select-sm" style="width:auto" [ngModel]="pageSize" (ngModelChange)="pageSize = +$event; currentPage = 1" aria-label="Rows per page">
             <option [ngValue]="10">10</option><option [ngValue]="25">25</option><option [ngValue]="50">50</option>

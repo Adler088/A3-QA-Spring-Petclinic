@@ -1,3 +1,4 @@
+import {exportCsv} from '../../parts/csv-export';
 /*
  *
  *  * Copyright 2016-2017 the original author or authors.
@@ -42,11 +43,17 @@ export class VetListComponent implements OnInit {
   errorMessage: string;
   responseStatus: number;
   searchTerm = '';
+  page = 1; pageSize = 10; ascending = true;
+  get pages(): number { return Math.max(1, Math.ceil(this.filteredVets.length / this.pageSize)); }
+  get displayed(): Vet[] { const page = Math.min(this.page,this.pages); return this.filteredVets.slice((page-1)*this.pageSize,page*this.pageSize); }
+  movePage(step: number) { this.page = Math.max(1, Math.min(this.pages,Math.min(this.page,this.pages)+step)); }
+  exportRecords() { exportCsv('vets.csv', ['Name','Specialties'], this.filteredVets.map(item => [`${item.firstName} ${item.lastName}`,(item.specialties || []).map(s=>s.name).join(', ')])); }
+
 
   get filteredVets(): Vet[] {
     const term = this.searchTerm.trim().toLocaleLowerCase();
     return this.vets.filter(vet => [`${vet.firstName} ${vet.lastName}`, vet.firstName, vet.lastName, ...(vet.specialties || []).map(s => s.name)]
-      .some(value => (value || '').toLocaleLowerCase().includes(term))).sort((x,y) => `${x.firstName} ${x.lastName}`.localeCompare(`${y.firstName} ${y.lastName}`));
+      .some(value => (value || '').toLocaleLowerCase().includes(term))).sort((x,y) => `${x.firstName} ${x.lastName}`.localeCompare(`${y.firstName} ${y.lastName}`) * (this.ascending ? 1 : -1));
   }
   isVetDataReceived: boolean = false;
 

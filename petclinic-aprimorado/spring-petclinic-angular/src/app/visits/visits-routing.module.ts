@@ -1,3 +1,4 @@
+import {unsavedGuard} from '../parts/unsaved.guard';
 import {authGuard, adminGuard} from '../auth/auth.guard';
 /*
  *
@@ -29,8 +30,8 @@ import {VisitAddComponent} from './visit-add/visit-add.component';
 
 const visitRoutes: Routes = [
   {path: 'visits', canActivate: [authGuard], component: VisitListComponent},
-  {path: 'visits/add', canActivate: [authGuard], component: VisitAddComponent},
-  {path: 'visits/:id/edit', canActivate: [authGuard], component: VisitEditComponent}
+  {path: 'visits/add', canActivate: [authGuard], canDeactivate: [unsavedGuard], component: VisitAddComponent},
+  {path: 'visits/:id/edit', canActivate: [authGuard], canDeactivate: [unsavedGuard], component: VisitEditComponent}
 
 ];
 

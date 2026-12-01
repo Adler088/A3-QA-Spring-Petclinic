@@ -4,6 +4,7 @@ try {
     $data = Join-Path (Get-Location) 'data'
     New-Item -ItemType Directory -Path $data -Force | Out-Null
     $env:SERVER_ADDRESS = '127.0.0.1'
+    if (!$env:PETCLINIC_DEMO_ACCOUNTS) { $env:PETCLINIC_DEMO_ACCOUNTS = 'true' }
     Write-Host 'Crie a conta na pagina de login. Nao e necessario definir senhas no terminal.'
     if ($env:PETCLINIC_DATABASE -eq 'mysql') {
         $env:SPRING_PROFILES_ACTIVE = 'mysql,spring-data-jpa'

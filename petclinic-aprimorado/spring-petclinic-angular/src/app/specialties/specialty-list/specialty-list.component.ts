@@ -1,3 +1,4 @@
+import {exportCsv} from '../../parts/csv-export';
 /*
  *
  *  * Copyright 2016-2018 the original author or authors.
@@ -43,9 +44,15 @@ export class SpecialtyListComponent implements OnInit {
   responseStatus: number;
   isInsert = false;
   searchTerm = '';
+  page = 1; pageSize = 10; ascending = true;
+  get pages(): number { return Math.max(1, Math.ceil(this.filteredItems.length / this.pageSize)); }
+  get displayed(): Specialty[] { const page = Math.min(this.page,this.pages); return this.filteredItems.slice((page-1)*this.pageSize,page*this.pageSize); }
+  movePage(step: number) { this.page = Math.max(1, Math.min(this.pages,Math.min(this.page,this.pages)+step)); }
+  exportRecords() { exportCsv('specialties.csv', ['Name'], this.filteredItems.map(item => [item.name])); }
+
   get filteredItems(): Specialty[] {
     const term = this.searchTerm.trim().toLocaleLowerCase();
-    return this.specialties.filter(item => (item.name || '').toLocaleLowerCase().includes(term)).sort((x,y) => (x.name || '').localeCompare(y.name || ''));
+    return this.specialties.filter(item => (item.name || '').toLocaleLowerCase().includes(term)).sort((x,y) => (x.name || '').localeCompare(y.name || '') * (this.ascending ? 1 : -1));
   }
   isSpecialitiesDataReceived: boolean = false;
 

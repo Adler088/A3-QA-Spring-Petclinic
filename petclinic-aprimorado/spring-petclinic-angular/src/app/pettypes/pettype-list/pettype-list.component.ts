@@ -1,3 +1,4 @@
+import {exportCsv} from '../../parts/csv-export';
 import {DeleteConfirmationService} from '../../parts/delete-confirmation/delete-confirmation.service';
 import {ChangeDetectorRef, Component, inject, OnInit} from '@angular/core';
 import {PetType} from '../pettype';
@@ -23,9 +24,15 @@ export class PettypeListComponent implements OnInit {
   isPetTypesDataReceived: boolean = false;
   isInsert = false;
   searchTerm = '';
+  page = 1; pageSize = 10; ascending = true;
+  get pages(): number { return Math.max(1, Math.ceil(this.filteredItems.length / this.pageSize)); }
+  get displayed(): PetType[] { const page = Math.min(this.page,this.pages); return this.filteredItems.slice((page-1)*this.pageSize,page*this.pageSize); }
+  movePage(step: number) { this.page = Math.max(1, Math.min(this.pages,Math.min(this.page,this.pages)+step)); }
+  exportRecords() { exportCsv('pettypes.csv', ['Name'], this.filteredItems.map(item => [item.name])); }
+
   get filteredItems(): PetType[] {
     const term = this.searchTerm.trim().toLocaleLowerCase();
-    return this.pettypes.filter(item => (item.name || '').toLocaleLowerCase().includes(term)).sort((x,y) => (x.name || '').localeCompare(y.name || ''));
+    return this.pettypes.filter(item => (item.name || '').toLocaleLowerCase().includes(term)).sort((x,y) => (x.name || '').localeCompare(y.name || '') * (this.ascending ? 1 : -1));
   }
 
   constructor(private pettypeService: PetTypeService, private router: Router) {

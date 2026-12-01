@@ -9,5 +9,6 @@ import {MAT_DIALOG_DATA, MatDialogModule} from '@angular/material/dialog';
   styleUrls: ['./delete-confirmation.component.css']
 })
 export class DeleteConfirmationComponent {
-  readonly message = inject<{message: string}>(MAT_DIALOG_DATA).message;
+  readonly data = inject<{message: string; discard?: boolean}>(MAT_DIALOG_DATA);
+  readonly message = this.data.message;
 }

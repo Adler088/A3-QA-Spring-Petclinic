@@ -1,3 +1,4 @@
+import {unsavedGuard} from '../parts/unsaved.guard';
 import {authGuard, adminGuard} from '../auth/auth.guard';
 /*
  *
@@ -31,17 +32,17 @@ import {PetAddComponent} from './pet-add/pet-add.component';
 
 const petRoutes: Routes = [
   {path: 'pets', canActivate: [authGuard], component: PetListComponent},
-  {path: 'pets/add', canActivate: [authGuard], component: PetAddComponent},
+  {path: 'pets/add', canActivate: [authGuard], canDeactivate: [unsavedGuard], component: PetAddComponent},
   {
     path: 'pets/:id', canActivate: [authGuard],
     children: [
       {
         path: 'edit', canActivate: [authGuard],
-        component: PetEditComponent
+        canDeactivate: [unsavedGuard], component: PetEditComponent
       },
       {
         path: 'visits\/add', canActivate: [authGuard],
-        component: VisitAddComponent
+        canDeactivate: [unsavedGuard], component: VisitAddComponent
       }
     ]
   }

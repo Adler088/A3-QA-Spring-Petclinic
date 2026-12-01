@@ -1,3 +1,5 @@
+import {ViewChild} from '@angular/core';
+import {NgForm} from '@angular/forms';
 /*
  *
  *  * Copyright 2016-2017 the original author or authors.
@@ -37,6 +39,8 @@ export class OwnerEditComponent implements OnInit {
   errorMessage: string; // server error message
   ownerId: number;
   saving = false;
+  @ViewChild('ownerForm') private qaForm?: NgForm;
+  hasUnsavedChanges() { return !!this.qaForm?.dirty; }
   constructor(
     private ownerService: OwnerService,
     private route: ActivatedRoute,
@@ -59,7 +63,7 @@ export class OwnerEditComponent implements OnInit {
     this.errorMessage = '';
     const ownerId = this.route.snapshot.params.id;
     this.ownerService.updateOwner(ownerId , owner).pipe(finalize(() => this.saving = false)).subscribe(
-      (res) => this.gotoOwnerDetail(owner),
+      (res) => { this.qaForm?.form.markAsPristine(); this.gotoOwnerDetail(owner); },
       (error) => (this.errorMessage = 'Unable to update owner. Verify the fields and try again.')
     );
   }

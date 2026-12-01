@@ -1,3 +1,4 @@
+import {unsavedGuard} from '../parts/unsaved.guard';
 import {authGuard, adminGuard} from '../auth/auth.guard';
 /*
  *
@@ -31,8 +32,8 @@ import {SpecResolver} from '../specialties/spec-resolver';
 
 const vetRoutes: Routes = [
   {path: 'vets', canActivate: [authGuard], component: VetListComponent},
-  {path: 'vets/add', canActivate: [adminGuard], component: VetAddComponent},
-  {path: 'vets/:id/edit', canActivate: [adminGuard], component: VetEditComponent, resolve: {vet: VetResolver, specs: SpecResolver}}
+  {path: 'vets/add', canActivate: [adminGuard], canDeactivate: [unsavedGuard], component: VetAddComponent},
+  {path: 'vets/:id/edit', canActivate: [adminGuard], canDeactivate: [unsavedGuard], component: VetEditComponent, resolve: {vet: VetResolver, specs: SpecResolver}}
 ];
 
 @NgModule({

@@ -82,6 +82,13 @@ describe('WelcomeComponent', () => {
     expect(component.coveredSpecialties()).toBe(2);
   });
 
+  it('sorts recent visits and resolves the pet from actual records', () => {
+    respond({pets: [{id: 7, name: 'Leo', ownerId: 2}], visits: [{id: 1, date: '2024-01-01', petId: 7}, {id: 2, date: '2024-02-01', petId: 7}]});
+    expect(component.recentVisits().map(row => row.visit.id)).toEqual([2, 1]);
+    expect(component.recentVisits()[0].petName).toBe('Leo');
+    expect(component.recentVisits()[0].ownerId).toBe(2);
+  });
+
   it('opens add pet with a valid owner and clears a removed owner on refresh', () => {
     respond({owners: [{id: 7, firstName: 'Sam', lastName: 'Lee'}]});
     component.selectedOwnerId.set(7);

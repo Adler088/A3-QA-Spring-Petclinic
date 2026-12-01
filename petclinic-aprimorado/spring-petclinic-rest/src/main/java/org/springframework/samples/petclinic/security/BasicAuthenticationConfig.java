@@ -50,7 +50,7 @@ public class BasicAuthenticationConfig {
                 .requestMatchers(HttpMethod.DELETE, "/api/**").hasRole("ADMIN")
                 .requestMatchers(HttpMethod.POST, "/api/vets", "/api/vets/**", "/api/pettypes", "/api/pettypes/**", "/api/specialties", "/api/specialties/**").hasRole("ADMIN")
                 .requestMatchers(HttpMethod.PUT, "/api/vets", "/api/vets/**", "/api/pettypes", "/api/pettypes/**", "/api/specialties", "/api/specialties/**").hasRole("ADMIN")
-                .requestMatchers(HttpMethod.PATCH, "/api/vets/**", "/api/pettypes/**", "/api/specialties/**").hasRole("ADMIN")
+                .requestMatchers(HttpMethod.PATCH, "/api/vets", "/api/vets/**", "/api/pettypes", "/api/pettypes/**", "/api/specialties", "/api/specialties/**").hasRole("ADMIN")
                 .requestMatchers("/api/**").authenticated()
                 .anyRequest().denyAll())
             .exceptionHandling(errors -> errors.authenticationEntryPoint((req,res,e) -> res.setStatus(401)).accessDeniedHandler((req,res,e) -> res.setStatus(403)))

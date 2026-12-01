@@ -1,3 +1,5 @@
+import {ViewChild} from '@angular/core';
+import {NgForm} from '@angular/forms';
 import {finalize} from 'rxjs';
 /*
  *
@@ -41,6 +43,8 @@ import moment from 'moment';
 })
 export class PetAddComponent implements OnInit {
   saving = false;
+  @ViewChild('petForm') private qaForm?: NgForm;
+  hasUnsavedChanges() { return !!this.qaForm?.dirty; }
   pet: Pet;
   @Input() currentType: PetType;
   currentOwner: Owner;
@@ -80,6 +84,7 @@ export class PetAddComponent implements OnInit {
       newPet => {
         this.pet = newPet;
         this.addedSuccess = true;
+        this.qaForm?.form.markAsPristine();
         this.gotoOwnerDetail();
       },
       error => this.errorMessage = error as any);

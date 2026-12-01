@@ -20,7 +20,7 @@
   <section class="welcome-panel" aria-labelledby="welcome-title">
     <div class="welcome-copy">
       <span class="section-label">CLINIC MANAGEMENT</span>
-      <h1 id="welcome-title">Welcome to Petclinic</h1>
+      <h1 id="welcome-title">{{ prefs.text('Welcome to Petclinic','Bem-vindo ao Petclinic') }}</h1>
       <p>Management overview for veterinary clinic operations.</p>
       <p class="welcome-description">Manage your owners, pets, veterinary team and clinical records from one place.</p>
       <a class="btn btn-secondary" routerLink="/owners"><i class="bi bi-people-fill" aria-hidden="true"></i> Find Owners</a>
@@ -31,7 +31,7 @@
   <section aria-labelledby="overview-title" [attr.aria-busy]="loading()">
     <div class="section-heading">
       <div>
-        <h2 id="overview-title">Clinic overview</h2>
+        <h2 id="overview-title">{{ prefs.text('Clinic overview','Visão geral da clínica') }}</h2>
         <p class="section-description">Current records in your Petclinic database.</p>
       </div>
       <button class="btn btn-outline-secondary btn-sm" type="button" (click)="refresh()" [disabled]="loading()">
@@ -55,7 +55,7 @@
 
   <div class="dashboard-columns">
     <section class="dashboard-panel" aria-labelledby="quick-title">
-      <h2 id="quick-title">Quick actions</h2>
+      <h2 id="quick-title">{{ prefs.text('Quick actions','Atalhos rápidos') }}</h2>
       <p class="section-description">Open the most frequently used management screens.</p>
       <div class="action-grid">
         <a routerLink="/owners/add" class="action-link"><i class="bi bi-person-plus" aria-hidden="true"></i> Add Owner <i class="bi bi-chevron-right" aria-hidden="true"></i></a>
@@ -88,14 +88,14 @@
     </section>
 
     <section class="dashboard-panel" aria-labelledby="operations-title">
-      <h2 id="operations-title">Operational summary</h2>
+      <h2 id="operations-title">{{ prefs.text('Operational summary','Resumo operacional') }}</h2>
       <p class="section-description">Clinical activity and veterinary coverage.</p>
       <dl class="operations-list">
         <div><dt>Recorded visits</dt><dd>{{ loading() ? '…' : (data().visits?.length ?? '—') }}</dd></div>
         <div><dt>Registered pet types</dt><dd>{{ loading() ? '…' : (data().petTypes?.length ?? '—') }}</dd></div>
         <div><dt>Specialties represented by vets</dt><dd>{{ loading() ? '…' : (coveredSpecialties() ?? '—') }}</dd></div>
       </dl>
-      <h3 class="distribution-title">Pets by type</h3>
+      <h3 class="distribution-title">{{ prefs.text('Pets by type','Animais por tipo') }}</h3>
       @if (loading()) {
         <p class="section-description">Loading distribution…</p>
       } @else if (data().pets === null) {
@@ -106,7 +106,7 @@
         <ul class="distribution-list">
           @for (type of petDistribution(); track type.name) {
             <li>
-              <div class="distribution-label"><span>{{ type.name }}</span><strong>{{ type.count }}</strong></div>
+              <div class="distribution-label"><span>{{ type.name }}</span><strong>{{ type.count }} ({{ type.percent | number:'1.0-0' }}%)</strong></div>
               <div class="distribution-track" aria-hidden="true"><div [style.width.%]="type.percent"></div></div>
             </li>
           }
@@ -114,4 +114,11 @@
       }
     </section>
   </div>
+  <section class="dashboard-panel mt-4" aria-labelledby="recent-title">
+    <h2 id="recent-title">{{ prefs.text('Recent visits','Últimas visitas') }}</h2><p class="section-description mb-3">Latest clinical records from the database.</p>
+    @if (loading()) { <p role="status">Loading visits…</p> }
+    @else if (data().visits === null) { <p role="alert">Visit records unavailable.</p> }
+    @else if (!recentVisits().length) { <p>No visits recorded.</p> }
+    @else { <div class="table-responsive"><table class="table table-striped"><thead><tr><th scope="col">Date</th><th scope="col">Pet</th><th scope="col">Description</th></tr></thead><tbody>@for (row of recentVisits(); track row.visit.id) { <tr><td>{{ row.visit.date | date:'mediumDate':'UTC' }}</td><td>@if (row.ownerId) { <a [routerLink]="['/owners', row.ownerId]">{{ row.petName }}</a> } @else { {{ row.petName }} }</td><td>{{ row.visit.description }}</td></tr> }</tbody></table></div> }
+  </section>
 </div>

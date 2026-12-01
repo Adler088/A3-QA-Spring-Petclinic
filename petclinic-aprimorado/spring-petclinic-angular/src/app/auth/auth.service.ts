@@ -22,6 +22,9 @@ export class AuthService {
   reset(username: string, recoveryCode: string, password: string) {
     return this.http.post<{recoveryCode: string}>(this.base + 'reset', {username, recoveryCode, password});
   }
+  changePassword(currentPassword: string, password: string) {
+    return this.http.post<void>(this.base + 'password', {currentPassword, password});
+  }
   logout() {
     return this.http.post<void>(this.base + 'logout', {}).pipe(tap(() => this.account.set(null)));
   }

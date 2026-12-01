@@ -16,6 +16,7 @@
  *
  */
 
+import {PreferencesService} from '../preferences.service';
 import {Component, DestroyRef, OnInit, inject, signal, computed} from '@angular/core';
 import {HttpClient, HttpErrorResponse} from '@angular/common/http';
 import {takeUntilDestroyed} from '@angular/core/rxjs-interop';
@@ -44,6 +45,7 @@ type ClinicData = {
   styleUrls: ['./welcome.component.css']
 })
 export class WelcomeComponent implements OnInit {
+  readonly prefs = inject(PreferencesService);
   private readonly http = inject(HttpClient);
   private readonly destroyRef = inject(DestroyRef);
   readonly loading = signal(true);
@@ -52,10 +54,10 @@ export class WelcomeComponent implements OnInit {
   readonly refreshedAt = signal<Date | null>(null);
   readonly unavailable = computed(() => Object.values(this.data()).some(value => value === null));
   readonly metrics = computed(() => [
-    {label: 'Total Owners', value: this.data().owners?.length ?? null, icon: 'bi-people-fill', link: '/owners', hint: 'Manage owners'},
-    {label: 'Total Pets', value: this.data().pets?.length ?? null, icon: 'bi-heart-fill', link: '/owners', hint: 'Pets by owner'},
-    {label: 'Veterinarians', value: this.data().vets?.length ?? null, icon: 'bi-person-badge-fill', link: '/vets', hint: 'Manage veterinarians'},
-    {label: 'Specialties', value: this.data().specialties?.length ?? null, icon: 'bi-list-ul', link: '/specialties', hint: 'Manage specialties'}
+    {label: this.prefs.text('Total Owners','Proprietários'), value: this.data().owners?.length ?? null, icon: 'bi-people-fill', link: '/owners', hint: this.prefs.text('Manage owners','Gerenciar proprietários')},
+    {label: this.prefs.text('Total Pets','Animais'), value: this.data().pets?.length ?? null, icon: 'bi-heart-fill', link: '/owners', hint: this.prefs.text('Pets by owner','Animais por proprietário')},
+    {label: this.prefs.text('Veterinarians','Veterinários'), value: this.data().vets?.length ?? null, icon: 'bi-person-badge-fill', link: '/vets', hint: this.prefs.text('Manage veterinarians','Gerenciar veterinários')},
+    {label: this.prefs.text('Specialties','Especialidades'), value: this.data().specialties?.length ?? null, icon: 'bi-list-ul', link: '/specialties', hint: this.prefs.text('Manage specialties','Gerenciar especialidades')}
   ]);
   readonly owners = computed(() => [...(this.data().owners ?? [])].sort((a, b) =>
     `${a.lastName} ${a.firstName}`.localeCompare(`${b.lastName} ${b.firstName}`)));
@@ -76,6 +78,11 @@ export class WelcomeComponent implements OnInit {
     for (const vet of vets) for (const specialty of vet.specialties ?? []) ids.add(specialty.id);
     return ids.size;
   });
+
+  readonly recentVisits = computed(() => [...(this.data().visits ?? [])].sort((a,b) => String(b.date).localeCompare(String(a.date)) || b.id - a.id).slice(0,5).map(visit => {
+    const pet = (this.data().pets ?? []).find(p => p.id === (visit.petId ?? visit.pet?.id));
+    return {visit, petName: pet?.name ?? visit.pet?.name ?? '—', ownerId: pet?.ownerId ?? pet?.owner?.id};
+  }));
 
   ngOnInit(): void {
     this.refresh();

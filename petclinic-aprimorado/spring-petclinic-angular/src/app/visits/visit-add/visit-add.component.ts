@@ -1,3 +1,5 @@
+import {ViewChild} from '@angular/core';
+import {NgForm} from '@angular/forms';
 import {finalize} from 'rxjs';
 /*
  *
@@ -41,6 +43,8 @@ import {OwnerService} from '../../owners/owner.service';
 })
 export class VisitAddComponent implements OnInit {
   saving = false;
+  @ViewChild('visitForm') private qaForm?: NgForm;
+  hasUnsavedChanges() { return !!this.qaForm?.dirty; }
 
   visit: Visit;
   currentPet: Pet;
@@ -91,6 +95,7 @@ export class VisitAddComponent implements OnInit {
       newVisit => {
         this.visit = newVisit;
         this.addedSuccess = true;
+        this.qaForm?.form.markAsPristine();
         that.gotoOwnerDetail();
       },
       error => this.errorMessage = error as any
